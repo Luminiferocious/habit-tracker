@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Wheel · Lunar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #e6e1d4;
+    --shell: #d9d3c3;
+    --shell-2: #cbc4b1;
+    --shell-edge: #9f977f;
+    --shell-hi: #f1ece0;
+    --shell-text: #2b2924;
+    --shell-label: #5f594c;
+    --lcd: #c3cfa0;
+    --lcd-text: #1f2a14;
+    --lcd-edge: #8e9a6c;
+    --key: #ece6d6;
+    --key-shadow: #9f977f;
+    --stripe-1: #e8562a;
+    --stripe-2: #f2a531;
+    --stripe-3: #3d8f8a;
+    --focus: #e8562a;
+    --screen: #0b1410;
+    --screen-glow: #13251c;
+    --grid-dim: #2c5a43;
+    --phos: #8dffb8;
+    --phos-dim: #4c9c72;
+    --amber: #ffb347;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #161615;
+      --shell: #3a3934;
+      --shell-2: #2f2e2a;
+      --shell-edge: #1c1b19;
+      --shell-hi: #4a4943;
+      --shell-text: #e6dfcb;
+      --shell-label: #a8a08b;
+      --lcd: #26301d;
+      --lcd-text: #c9eda0;
+      --lcd-edge: #151b10;
+      --key: #4a4842;
+      --key-shadow: #1c1b19;
+      --focus: #f2a531;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #161615;
+    --shell: #3a3934;
+    --shell-2: #2f2e2a;
+    --shell-edge: #1c1b19;
+    --shell-hi: #4a4943;
+    --shell-text: #e6dfcb;
+    --shell-label: #a8a08b;
+    --lcd: #26301d;
+    --lcd-text: #c9eda0;
+    --lcd-edge: #151b10;
+    --key: #4a4842;
+    --key-shadow: #1c1b19;
+    --focus: #f2a531;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--shell-text);
+    font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .unit {
+    max-width: 800px;
+    margin: 1.25rem auto 2.5rem;
+    background: linear-gradient(180deg, var(--shell-hi), var(--shell) 6%, var(--shell) 92%, var(--shell-2));
+    border: 2px solid var(--shell-edge);
+    border-radius: 18px;
+    box-shadow: inset 0 2px 0 var(--shell-hi), 0 10px 0 var(--shell-edge), 0 18px 30px rgba(0,0,0,0.18);
+    padding: 1rem 1.25rem 1.5rem;
+    width: calc(100% - 1.5rem);
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--shell-edge);
+    margin-bottom: 1.1rem;
+  }
+  .plate { display: flex; align-items: baseline; gap: 0.7rem; }
+  .plate b { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.04em; }
+  .plate span { color: var(--shell-label); font-size: 0.8rem; }
+  .stripes { display: flex; gap: 4px; }
+  .stripes i { display: block; width: 46px; height: 9px; transform: skewX(-30deg); }
+  .stripes i:nth-child(1) { background: var(--stripe-1); }
+  .stripes i:nth-child(2) { background: var(--stripe-2); }
+  .stripes i:nth-child(3) { background: var(--stripe-3); }
+
+  .body { display: block; }
+  @media (max-width: 560px) { .stripes i { width: 26px; } }
+
+  /* CRT */
+  .bezel {
+    background: var(--shell-2);
+    border: 2px solid var(--shell-edge);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.25);
+  }
+  .screen {
+    position: relative;
+    background: radial-gradient(ellipse at center, var(--screen-glow) 0%, var(--screen) 70%);
+    border-radius: 26px / 22px;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.9), inset 0 0 4px rgba(141,255,184,0.15);
+  }
+  .screen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+  .readout {
+    position: relative; z-index: 1;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
+    padding: 0.9rem 1.1rem 0;
+    font-family: "VT323", ui-monospace, monospace;
+    color: var(--amber);
+    text-shadow: 0 0 6px rgba(255,179,71,0.55);
+  }
+  .titles { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; min-width: 0; }
+  .date-title { margin: 0; font-weight: 400; font-size: clamp(1.45rem, 5.4vw, 2.6rem); line-height: 1; }
+  .date-title[hidden] { display: none; }
+  .softkeys {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) minmax(5.5rem, auto);
+    align-items: center; gap: 0.75rem;
+    margin: 0 1.1rem; padding: 0.75rem 0 1rem;
+    border-top: 1px dashed var(--grid-dim);
+  }
+  .soft {
+    font-family: "VT323", ui-monospace, monospace; font-size: 1.7rem; line-height: 1;
+    color: var(--phos);
+    text-shadow: 0 0 6px rgba(141,255,184,0.5);
+    background: transparent;
+    border: 1.5px solid var(--phos-dim);
+    border-radius: 4px;
+    padding: 0.3rem 0.75rem 0.35rem;
+    cursor: pointer;
+  }
+  .soft:hover, .soft:active { background: var(--phos); color: var(--screen); text-shadow: none; }
+  .ttl { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 560px) {
+    .softkeys { grid-template-columns: 3.2rem minmax(0, 1fr) 3.2rem; gap: 0.5rem; margin: 0 0.75rem; }
+    .soft { padding: 0.4rem 0; }
+    .soft-label { display: none; }
+    .ttl-month, .ttl-lunar { font-size: 1.15rem; }
+  }
+  .ttl {
+    font-family: "VT323", ui-monospace, monospace; font-weight: 400; line-height: 1;
+    background: none; border: none; padding: 0; margin: 0;
+    color: var(--phos-dim); text-shadow: none;
+    text-align: left; cursor: pointer;
+  }
+  .ttl-month, .ttl-lunar { font-size: clamp(1.25rem, 3vw, 1.65rem); }
+  #yearTitle { letter-spacing: 0.14em; }
+  .ttl::before { content: "\25CB"; display: inline-block; width: 1.1em; font-size: 0.7em; vertical-align: 0.12em; }
+  .ttl[aria-checked="true"] { color: var(--amber); text-shadow: 0 0 6px rgba(255,179,71,0.55); cursor: default; }
+  .ttl[aria-checked="true"]::before { content: "\25CF"; }
+  .ttl[aria-checked="false"]:hover { color: var(--phos); text-shadow: 0 0 6px rgba(141,255,184,0.5); }
+  .readout .sub { font-size: 1.25rem; color: var(--phos); text-shadow: 0 0 6px rgba(141,255,184,0.5); }
+  .readout .right { white-space: nowrap; text-align: right; font-size: 1.15rem; line-height: 1.1; color: var(--phos-dim); text-shadow: none; }
+  .now-btn {
+    margin-top: 0;
+    font-family: "VT323", ui-monospace, monospace; font-size: 1.7rem; line-height: 1;
+    color: var(--phos);
+    text-shadow: 0 0 6px rgba(141,255,184,0.5);
+    background: transparent;
+    border: 1.5px solid var(--phos-dim);
+    border-radius: 4px;
+    padding: 0.3rem 0.75rem 0.35rem;
+    cursor: pointer;
+  }
+  .now-btn:hover { background: rgba(141,255,184,0.12); }
+  .data-btn {
+    flex: none; margin-top: 0.2rem;
+    font-family: "VT323", ui-monospace, monospace; font-size: 1.2rem; line-height: 1;
+    color: var(--phos-dim); background: transparent;
+    border: 1px solid var(--grid-dim); border-radius: 4px;
+    padding: 0.2rem 0.5rem 0.25rem; cursor: pointer; text-shadow: none;
+  }
+  .data-btn:hover { color: var(--phos); border-color: var(--phos-dim); }
+  .data-btn { display: grid; place-items: center; padding: 0.3rem; }
+  .data-btn:hover .gear { filter: drop-shadow(0 0 4px rgba(141,255,184,0.6)); }
+  @media (max-width: 560px) {
+    .readout { padding: 0.75rem 0.8rem 0; gap: 0.5rem; }
+    .date-title { font-size: 5vw; }
+    .readout > div:first-child { flex: 1; min-width: 0; }
+    .data-btn { padding: 0.2rem; margin-top: 0; }
+  }
+  #dataMain[hidden], #dataConfirm[hidden] { display: none; }
+  .dlg-note.warn { color: #ff6b4f; }
+  .dlg-sub { margin: 0 0 0.3rem; font-size: 1.15rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--phos-dim); }
+  .data-msg { min-height: 1.2em; color: var(--amber); }
+  .data-msg:empty { display: none; }
+  .now-btn[hidden], .sub[hidden] { display: none; }
+  .screen .status {
+    position: relative; z-index: 1; margin: 0 1.1rem; min-height: 0;
+    font-family: "VT323", ui-monospace, monospace; font-size: 1.1rem; color: var(--amber);
+  }
+  .year-cell { fill: transparent; }
+  .week-link { fill: transparent; cursor: pointer; outline: none; }
+  .week-link:hover { fill: rgba(255,179,71,0.14); }
+  .week-link:focus-visible { stroke: var(--amber); stroke-width: 2; }
+  .seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .seg .tbtn[aria-checked="true"] { background: var(--phos); color: var(--screen); }
+  .seg .tbtn[hidden] { display: none; }
+  #typeRow[hidden], #linkRow[hidden], #goalRow[hidden] { display: none; }
+  #dlgLink {
+    width: 100%; font: inherit; font-size: 1.35rem; line-height: 1.1;
+    color: var(--phos); background: #0f1d16;
+    border: 1.5px solid var(--phos-dim); border-radius: 4px; padding: 0.2rem 0.4rem;
+  }
+  #dlgLink:focus { outline: none; border-color: var(--amber); }
+  #dlgGoal { min-width: 6.5rem; }
+  .label-hit { fill: transparent; cursor: pointer; outline: none; }
+  .label-hit:hover { fill: rgba(141,255,184,0.07); }
+  .label-hit:focus-visible { stroke: var(--amber); stroke-width: 2; }
+
+  dialog.term {
+    width: min(26rem, calc(100% - 2rem));
+    padding: 1.1rem 1.2rem 1.2rem;
+    background: var(--screen);
+    color: var(--phos);
+    border: 2px solid var(--phos-dim);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px #000, 0 0 30px rgba(141,255,184,0.18), 0 20px 50px rgba(0,0,0,0.6);
+    font-family: "VT323", ui-monospace, monospace;
+  }
+  dialog.term::backdrop { background: rgba(5, 10, 8, 0.6); }
+  dialog.term h2 {
+    margin: 0 0 0.9rem; font-weight: 400; font-size: 1.9rem; line-height: 1;
+    color: var(--amber); text-shadow: 0 0 6px rgba(255,179,71,0.55);
+  }
+  .fld { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: center; gap: 0.6rem; margin-bottom: 0.85rem; font-size: 1.3rem; }
+  .fld > span { color: var(--phos-dim); }
+  .fld input[type="text"] {
+    width: 100%; font: inherit; font-size: 1.5rem; line-height: 1;
+    color: var(--phos); background: #0f1d16;
+    border: 1.5px solid var(--phos-dim); border-radius: 4px; padding: 0.25rem 0.45rem;
+  }
+  .fld input[type="text"]:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 8px rgba(255,179,71,0.35); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .sw {
+    width: 1.75rem; height: 1.75rem; padding: 0;
+    border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    box-shadow: inset 0 0 0 2px #0b1410;
+  }
+  .sw[aria-checked="true"] { border-color: var(--phos); box-shadow: inset 0 0 0 2px #0b1410, 0 0 8px currentColor; }
+  .sw-custom {
+    position: relative; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    border: 1.5px dashed var(--phos-dim); display: grid; place-items: center;
+    color: var(--phos-dim); font-size: 1.3rem; line-height: 1; cursor: pointer; overflow: hidden;
+  }
+  .sw-custom[data-on="true"] { border-style: solid; border-color: var(--phos); }
+  .sw-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .pos { display: flex; align-items: center; gap: 0.6rem; }
+  .pos span { min-width: 4.5rem; text-align: center; }
+  .tbtn {
+    font: inherit; font-size: 1.3rem; line-height: 1;
+    color: var(--phos); background: transparent;
+    border: 1.5px solid var(--phos-dim); border-radius: 4px;
+    padding: 0.25rem 0.6rem 0.3rem; cursor: pointer;
+  }
+  .tbtn:hover:not(:disabled) { background: var(--phos); color: var(--screen); }
+  .tbtn:disabled { opacity: 0.35; cursor: default; }
+  .tbtn.primary { color: var(--amber); border-color: var(--amber); }
+  .tbtn.primary:hover { background: var(--amber); color: var(--screen); }
+  .tbtn.danger { color: #ff6b4f; border-color: #a8442f; }
+  .tbtn.danger:hover { background: #ff6b4f; color: var(--screen); }
+  .tbtn[hidden] { display: none; }
+  .dlg-note { margin: 0.2rem 0 0; font-size: 1.1rem; color: var(--phos-dim); }
+  .dlg-actions { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.2rem; }
+  .dlg-actions .spacer { flex: 1; }
+  #posRow[hidden] { display: none; }
+  .wheel-box { position: relative; padding: 0.25rem 0.5rem 0.75rem; }
+  svg { display: block; width: 100%; height: auto; }
+  .boot { animation: boot 700ms ease-out; }
+  @keyframes boot { 0% { opacity: 0; transform: scaleY(0.02); filter: brightness(3); } 60% { opacity: 1; transform: scaleY(1); filter: brightness(1.6);} 100% { filter: brightness(1); } }
+  @media (prefers-reduced-motion: reduce) { .boot { animation: none; } }
+
+  .cell-hit { fill: transparent; cursor: pointer; outline: none; }
+  .cell-hit:hover { fill: rgba(141,255,184,0.09); }
+  .cell-hit:focus-visible { stroke: var(--amber); stroke-width: 2.5; }
+  .grid-line { fill: none; stroke: var(--grid-dim); stroke-width: 1; }
+  .vt { font-family: "VT323", ui-monospace, monospace; }
+
+  /* control panel */
+  .panel {
+    background: var(--shell-2);
+    border: 2px solid var(--shell-edge);
+    border-radius: 12px;
+    padding: 0.9rem;
+    box-shadow: inset 0 2px 0 var(--shell-hi);
+  }
+  .section-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; color: var(--shell-label); margin: 0 0 0.45rem; }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.1rem; }
+  .key {
+    font: inherit; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em;
+    color: var(--shell-text);
+    background: linear-gradient(180deg, var(--shell-hi), var(--key));
+    border: 2px solid var(--shell-edge);
+    border-radius: 6px;
+    padding: 0.55rem 0.4rem;
+    box-shadow: 0 4px 0 var(--key-shadow);
+    cursor: pointer;
+    transition: transform 60ms, box-shadow 60ms;
+  }
+  .key:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--key-shadow); }
+  .key.accent { background: var(--stripe-1); color: #fff7ea; border-color: #9c3415; box-shadow: 0 4px 0 #9c3415; }
+  .key:disabled { opacity: 0.45; cursor: default; }
+  .hint { font-size: 0.82rem; color: var(--shell-label); margin: 0 0 0.8rem; }
+  ol.habits { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+  .habit { display: grid; grid-template-columns: 2.1rem 1.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.4rem; }
+  .ch { font-size: 0.72rem; font-weight: 700; color: var(--shell-label); letter-spacing: 0.05em; }
+  .led {
+    width: 1.5rem; height: 1.5rem; padding: 0;
+    border: 2px solid var(--shell-edge); border-radius: 50%;
+    background: none; cursor: pointer; overflow: hidden;
+  }
+  .led::-webkit-color-swatch-wrapper { padding: 0; }
+  .led::-webkit-color-swatch { border: none; border-radius: 50%; }
+  .led::-moz-color-swatch { border: none; border-radius: 50%; }
+  .habit input[type="text"] {
+    width: 100%;
+    font-family: "VT323", ui-monospace, monospace; font-size: 1.3rem; line-height: 1;
+    color: var(--lcd-text);
+    background: var(--lcd);
+    border: 2px solid var(--lcd-edge);
+    border-radius: 4px;
+    padding: 0.2rem 0.4rem;
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.25);
+  }
+  .habit input[type="text"]:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .row-actions { display: flex; gap: 0.2rem; }
+  .mini {
+    font: inherit; font-size: 0.8rem; font-weight: 700;
+    min-width: 1.7rem; height: 1.7rem;
+    color: var(--shell-text);
+    background: var(--key);
+    border: 1.5px solid var(--shell-edge);
+    border-radius: 4px;
+    box-shadow: 0 2px 0 var(--key-shadow);
+    cursor: pointer;
+  }
+  .mini:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  .mini:disabled { opacity: 0.35; cursor: default; }
+  .mini.confirm { background: var(--stripe-1); color: #fff7ea; border-color: #9c3415; padding: 0 0.4rem; }
+  .add { width: 100%; margin-top: 0.9rem; }
+  .status { margin: 0.7rem 0 0; font-size: 0.78rem; color: var(--shell-label); min-height: 1.1em; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="unit">
+  <div class="topbar">
+    <div class="plate"><b>HT-29</b><span>Habit log</span></div>
+    <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <div class="body">
+    <div class="bezel">
+      <div class="screen">
+        <div class="readout">
+          <div>
+            <h1 class="date-title" id="today"></h1>
+            <button class="now-btn" id="nowBtn" hidden>◀ Today</button>
+          </div>
+          <button class="data-btn" id="dataBtn" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg class="gear" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.3 2.6h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6-2.6-.5v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+        </div>
+        <div class="wheel-box" id="wheelBox">
+          <svg id="wheel" viewBox="0 0 720 720" role="group" aria-label="Habit wheel for this lunar cycle"></svg>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="softkeys">
+          <button class="soft" id="prev" aria-label="Previous lunar cycle">◀<span class="soft-label"> Prev</span></button>
+          <div class="titles" role="radiogroup" aria-label="Dial view">
+            <button class="ttl ttl-month" role="radio" data-mode="month" id="monthTitle">Month</button>
+            <button class="ttl ttl-lunar" role="radio" data-mode="lunar" id="lunTitle">Lunation</button>
+            <button class="ttl ttl-lunar" role="radio" data-mode="year" id="yearTitle">Year</button>
+          </div>
+          <button class="soft" id="next" aria-label="Next lunar cycle"><span class="soft-label">Next </span>▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="habitDialog" class="term" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">Edit habit</h2>
+  <label class="fld"><span>Name</span><input id="dlgName" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+  <div class="fld"><span id="colorLbl">Color</span>
+    <div class="swatches" id="dlgSwatches" role="radiogroup" aria-labelledby="colorLbl"></div>
+  </div>
+  <div class="fld" id="typeRow"><span id="typeLbl">Type</span>
+    <div class="seg" role="radiogroup" aria-labelledby="typeLbl">
+      <button type="button" class="tbtn" role="radio" data-type="day">Daily</button>
+      <button type="button" class="tbtn" role="radio" data-type="check">Weekly</button>
+      <button type="button" class="tbtn" role="radio" data-type="quota">Weekly goal</button>
+    </div>
+  </div>
+  <label class="fld" id="linkRow"><span>Counts</span><select id="dlgLink" aria-label="Daily habit to count"></select></label>
+  <div class="fld" id="goalRow"><span>Goal</span>
+    <div class="pos">
+      <button type="button" class="tbtn" id="dlgLess" aria-label="Fewer days per week">−</button>
+      <span id="dlgGoal" aria-live="polite">Daily</span>
+      <button type="button" class="tbtn" id="dlgMore" aria-label="More days per week">+</button>
+    </div>
+  </div>
+  <div class="fld" id="posRow"><span>Ring</span>
+    <div class="pos">
+      <button type="button" class="tbtn" id="dlgOut">▲ Out</button>
+      <span id="dlgPos">1 of 7</span>
+      <button type="button" class="tbtn" id="dlgIn">▼ In</button>
+    </div>
+  </div>
+  <p class="dlg-note" id="dlgScope"></p>
+  <div class="dlg-actions">
+    <button type="button" class="tbtn danger" id="dlgDelete">Delete</button>
+    <span class="spacer"></span>
+    <button type="button" class="tbtn" id="dlgCancel">Cancel</button>
+    <button type="button" class="tbtn primary" id="dlgDone">Done</button>
+  </div>
+</dialog>
+
+<dialog id="dataDialog" class="term" aria-labelledby="dataTitle">
+  <h2 id="dataTitle">Settings</h2>
+  <p class="dlg-sub">Backup</p>
+  <div id="dataMain">
+    <p class="dlg-note">Your habits are saved in this browser only. Export a backup file to keep them safe, move them to another device, or restore them later.</p>
+    <p class="dlg-note" id="dataLast"></p>
+    <div class="dlg-actions">
+      <button type="button" class="tbtn primary" id="exportBtn">Export</button>
+      <button type="button" class="tbtn" id="importBtn">Import</button>
+      <span class="spacer"></span>
+      <button type="button" class="tbtn" id="dataClose">Close</button>
+    </div>
+  </div>
+  <div id="dataConfirm" hidden>
+    <p class="dlg-note" id="importSummary"></p>
+    <p class="dlg-note warn">This replaces everything currently on this device.</p>
+    <div class="dlg-actions">
+      <button type="button" class="tbtn danger" id="importReplace">Replace</button>
+      <span class="spacer"></span>
+      <button type="button" class="tbtn" id="importCancel">Cancel</button>
+    </div>
+  </div>
+  <p class="dlg-note data-msg" id="dataMsg" aria-live="polite"></p>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+</dialog>
+
+<script>
+(() => {
+  const MAX_HABITS = 12;
+  const PALETTE = ["#ff5a3c", "#ffb000", "#ff6fb5", "#b48cff", "#6f8cff", "#4de1ff", "#39ff88", "#e6ff4d", "#ff9b6a", "#2ee6c4", "#f5f0e0", "#e04dff"];
+  const DEFAULT_STATE = {
+    habits: [
+      { id: "h1", name: "Exercise", color: "#ff5a3c" },
+      { id: "h2", name: "Stretch", color: "#ffb000" },
+      { id: "h3", name: "Meditate", color: "#ff6fb5" },
+      { id: "h4", name: "Journal", color: "#b48cff" },
+      { id: "h5", name: "Projects", color: "#6f8cff" },
+      { id: "h6", name: "Guitar", color: "#4de1ff" },
+      { id: "h7", name: "Read", color: "#39ff88" }
+    ],
+    yearHabits: [],
+    done: {},
+    weekDone: {},
+    mode: "lunar"
+  };
+  const LS_KEY = "habit-wheel-v4";
+  try { ["habit-wheel-v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {} // clear data from earlier versions
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  // ---------- state + migration ----------
+  const isKey = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
+  const tgt = t => Math.min(7, Math.max(1, Math.round(Number(t)) || 7));
+  const FIELDS = ["name", "color", "kind", "link", "target"];
+  function normHabit(h, weekly) {
+    const o = { id: String(h.id), name: String(h.name || ""), color: String(h.color || "#39ff88") };
+    if (weekly) { o.kind = h.kind === "quota" ? "quota" : "check"; o.link = String(h.link || ""); o.target = tgt(h.target); }
+    if (isKey(h.start)) o.start = h.start;
+    if (isKey(h.end)) o.end = h.end;
+    if (weekly && Array.isArray(h.goals)) {
+      const goals = h.goals.filter(v => v && isKey(v.from)).map(v => ({ from: v.from, target: tgt(v.target) }));
+      if (goals.length) o.goals = goals.sort((a, b) => a.from < b.from ? -1 : 1);
+    }
+    return o;
+  }
+  function normalize(s) {
+    if (!s || !Array.isArray(s.habits) || !s.habits.length) return null;
+    const out = {
+      habits: s.habits.map(h => normHabit(h, false)),
+      done: {},
+      weekDone: {},
+      mode: ["month", "lunar", "year"].includes(s.mode) ? s.mode : "lunar",
+      lastDayMode: s.lastDayMode === "lunar" ? "lunar" : "month"
+    };
+    if (Array.isArray(s.yearHabits)) {
+      out.yearHabits = s.yearHabits.map(h => normHabit(h, true));
+    } else {
+      // before weekly habits had their own list, the year view summarised every daily habit: keep that as linked goals
+      out.yearHabits = s.habits.map(h => normHabit({
+        id: "y" + h.id, name: h.name, color: h.color, kind: "quota", link: h.id, target: h.target, start: h.start, end: h.end,
+        hist: (h.hist || []).map(v => ({ ...v, kind: "quota", link: h.id }))
+      }, true));
+    }
+    if (s.done && typeof s.done === "object") {
+      for (const [k, v] of Object.entries(s.done)) if (Array.isArray(v) && v.length) out.done[k] = v.slice();
+    }
+    if (s.weekDone && typeof s.weekDone === "object") {
+      for (const [k, v] of Object.entries(s.weekDone)) if (Array.isArray(v) && v.length) out.weekDone[k] = v.map(String);
+    }
+    if (s.marks && typeof s.marks === "object") { // month-based data from v1
+      for (const [mk, byHabit] of Object.entries(s.marks)) {
+        for (const [hid, days] of Object.entries(byHabit || {})) {
+          (days || []).forEach(d => {
+            const key = mk + "-" + String(d).padStart(2, "0");
+            out.done[key] = out.done[key] || [];
+            if (!out.done[key].includes(hid)) out.done[key].push(hid);
+          });
+        }
+      }
+    }
+    return out;
+  }
+  function loadLocal() {
+    try { return normalize(JSON.parse(localStorage.getItem(LS_KEY))); } catch (e) { return null; }
+  }
+  let state = loadLocal() || normalize(structuredClone(DEFAULT_STATE));
+
+  const statusEl = document.getElementById("status");
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); statusEl.textContent = ""; }
+    catch (e) { statusEl.textContent = "Couldn’t save in this browser."; }
+  }
+
+  // ---------- astronomy (Meeus, ch. 49) ----------
+  const rad = d => d * Math.PI / 180;
+  function newMoonJDE(k) {
+    const T = k / 1236.85;
+    let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T * T * T;
+    const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    const M = rad(2.5534 + 29.10535670 * k);
+    const Mp = rad(201.5643 + 385.81693528 * k);
+    const F = rad(160.7108 + 390.67050284 * k);
+    const Om = rad(124.7746 - 1.56375588 * k);
+    jde += -0.40720 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp)
+      + 0.01039 * Math.sin(2 * F) + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M)
+      + 0.00208 * E * E * Math.sin(2 * M) - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F)
+      + 0.00056 * E * Math.sin(2 * Mp + M) - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F)
+      + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om);
+    return jde;
+  }
+  const jdToMs = jd => (jd - 2440587.5) * 86400000 - 69000; // TT → UTC (approx ΔT)
+  const nmTime = k => jdToMs(newMoonJDE(k));
+  function kFor(ms) {
+    const jd = ms / 86400000 + 2440587.5;
+    let k = Math.floor((jd - 2451550.09766) / 29.530588861);
+    while (nmTime(k + 1) <= ms) k++;
+    while (nmTime(k) > ms) k--;
+    return k;
+  }
+  const dayStart = ms => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function cycle(k) {
+    const t0 = nmTime(k), t1 = nmTime(k + 1);
+    const first = dayStart(t0), next = dayStart(t1);
+    const days = [];
+    for (let d = new Date(first); d < next; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+    return { k, t0, t1, days, lunation: k + 953 };
+  }
+  function monthPeriod(y, m) {
+    const days = [];
+    for (let d = new Date(y, m, 1); d.getMonth() === m; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+    return { y, m, days };
+  }
+  const lunOfDay = d => kFor(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - 1);
+  function phaseAbs(ms) { const k = kFor(ms), a = nmTime(k); return (ms - a) / (nmTime(k + 1) - a); }
+  // which quarter phase (0 new, .25, .5, .75) falls on a given local day, if any
+  function quarterOn(d) {
+    const e = new Date(d); e.setDate(e.getDate() + 1);
+    if (kFor(d.getTime()) !== kFor(e.getTime())) return 0;
+    const s0 = phaseAbs(d.getTime()), s1 = phaseAbs(e.getTime());
+    return [0.25, 0.5, 0.75].find(q => q >= s0 && q < s1);
+  }
+
+  // ISO week
+  function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y = t.getUTCFullYear();
+    const wk = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return { y, wk };
+  }
+  function weeksInIsoYear(y) {
+    const dec28 = new Date(y, 11, 28);
+    return isoWeek(dec28).wk;
+  }
+
+  // ---------- view ----------
+  let now = new Date();
+  let viewK = lunOfDay(now);
+  let viewM = { y: now.getFullYear(), m: now.getMonth() };
+  const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  let viewY = isoWeek(now).y;
+  // ISO year: weeks run Monday to Sunday; week 1 contains January 4.
+  function yearPeriod(y) {
+    const jan4 = new Date(y, 0, 4);
+    const mon = new Date(y, 0, 4 - ((jan4.getDay() + 6) % 7));
+    const W = weeksInIsoYear(y);
+    const weeks = [], days = [];
+    for (let w = 0; w < W; w++) {
+      const wd = [];
+      for (let i = 0; i < 7; i++) { const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + w * 7 + i); wd.push(d); days.push(d); }
+      weeks.push({ wk: w + 1, days: wd });
+    }
+    return { y, weeks, days };
+  }
+  const period = () => state.mode === "month" ? monthPeriod(viewM.y, viewM.m)
+    : state.mode === "year" ? yearPeriod(viewY) : cycle(viewK);
+  function isNow() {
+    if (state.mode === "month") return viewM.y === now.getFullYear() && viewM.m === now.getMonth();
+    if (state.mode === "year") return viewY === isoWeek(now).y;
+    return viewK === lunOfDay(now);
+  }
+  // A habit only appears from the month (or lunation, whichever began first) in which it was added.
+  // Edits are versioned by date: a change made while viewing a range applies from that range's first day onward.
+  const listOf = kind => kind === "week" ? (state.yearHabits || (state.yearHabits = [])) : state.habits;
+  const kindOf = id => (state.yearHabits || []).some(h => h.id === id) ? "week" : "day";
+  const habitById = id => state.habits.find(h => h.id === id) || (state.yearHabits || []).find(h => h.id === id);
+  const effCache = new Map();
+  function eff(key) {
+    if (!key) return key;
+    const m = state.mode, ck = m + key;
+    if (effCache.has(ck)) return effCache.get(ck);
+    const d = new Date(key + "T12:00");
+    let r;
+    if (m === "month") r = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+    else if (m === "lunar") r = ymd(dayStart(nmTime(lunOfDay(d))));
+    else r = ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+    effCache.set(ck, r);
+    return r;
+  }
+  function attrsAt(h, key) {
+    const a = {};
+    FIELDS.forEach(k => { if (h[k] !== undefined) a[k] = h[k]; });
+    for (const g of h.goals || []) if (eff(g.from) <= key) a.target = g.target;
+    if (a.target === undefined) a.target = 7;
+    return a;
+  }
+  // first day of the current month or lunation, whichever began earlier
+  function periodStart(d) {
+    const m = ymd(new Date(d.getFullYear(), d.getMonth(), 1)), l = ymd(dayStart(nmTime(lunOfDay(d))));
+    return m < l ? m : l;
+  }
+  const startedThisPeriod = h => !!h.start && h.start >= periodStart(new Date());
+  function setAttr(h, field, value) {
+    if (field !== "target" || startedThisPeriod(h)) { h[field] = value; if (field === "target") delete h.goals; return; }
+    // a goal change takes effect from the current month and lunation; earlier weeks keep the old goal
+    const today = ymd(new Date());
+    const goals = (h.goals || []).filter(g => g.from < periodStart(new Date()));
+    goals.push({ from: today, target: value });
+    h.goals = goals;
+  }
+  const orderAt = kind => listOf(kind).map(h => h.id);
+  const activeOn = (h, key) => (!h.start || key >= eff(h.start)) && (!h.end || key < eff(h.end));
+  function visibleIn(kind, firstKey, lastKey) {
+    const byId = new Map(listOf(kind).map(h => [h.id, h]));
+    return orderAt(kind).map(id => byId.get(id)).filter(h => (!h.start || eff(h.start) <= lastKey) && (!h.end || eff(h.end) > firstKey));
+  }
+  // the rings shown for a range: daily habits plus weekly check-offs in month/lunation views; weekly habits in the year view
+  function ringsFor(mode, firstKey, lastKey) {
+    if (mode === "year") return visibleIn("week", firstKey, lastKey).map(h => ({ h, list: "week" }));
+    return visibleIn("day", firstKey, lastKey).map(h => ({ h, list: "day" }))
+      .concat(visibleIn("week", firstKey, lastKey).filter(h => attrsAt(h, lastKey).kind === "check").map(h => ({ h, list: "week" })));
+  }
+  function habitStartKey(d) {
+    const monthStart = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+    const lunStart = ymd(dayStart(nmTime(lunOfDay(d))));
+    return monthStart < lunStart ? monthStart : lunStart;
+  }
+  const weekKeyOf = d => { const w = isoWeek(d); return w.y + "-W" + String(w.wk).padStart(2, "0"); };
+  let lastOn = null, pendingRemove = null, booted = false;
+  // Long names scroll once: on load, on changing cycle or view, and after editing that habit.
+  let scrollAll = true;
+  const scrollIds = new Set();
+
+  const isDone = (dateKey, hid) => (state.done[dateKey] || []).includes(hid);
+  function toggle(dateKey, hid) {
+    const arr = state.done[dateKey] || [];
+    const i = arr.indexOf(hid);
+    if (i >= 0) arr.splice(i, 1); else arr.push(hid);
+    if (arr.length) state.done[dateKey] = arr; else delete state.done[dateKey];
+    lastOn = i >= 0 ? null : dateKey + "|" + hid;
+    save();
+    renderWheel();
+  }
+  const isWeekDone = (wkKey, id) => ((state.weekDone || {})[wkKey] || []).includes(id);
+  function toggleWeek(wkKey, id) {
+    state.weekDone = state.weekDone || {};
+    const arr = state.weekDone[wkKey] || [];
+    const i = arr.indexOf(id);
+    if (i >= 0) arr.splice(i, 1); else arr.push(id);
+    if (arr.length) state.weekDone[wkKey] = arr; else delete state.weekDone[wkKey];
+    lastOn = i >= 0 ? null : wkKey + "|" + id;
+    save();
+    renderWheel();
+  }
+  const uid = () => "h" + Math.random().toString(36).slice(2, 9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- geometry ----------
+  const C = 360, R = 262, WB = 24;
+  const GAP = 58;
+  const pt = (r, a) => [C + r * Math.sin(rad(a)), C - r * Math.cos(rad(a))];
+  const f = n => n.toFixed(2);
+  function sector(r0, r1, a0, a1) {
+    const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+    const L = (a1 - a0) > 180 ? 1 : 0;
+    return `M${f(x0)},${f(y0)} A${r1},${r1} 0 ${L} 1 ${f(x1)},${f(y1)} L${f(x2)},${f(y2)} A${r0},${r0} 0 ${L} 0 ${f(x3)},${f(y3)} Z`;
+  }
+  function arc(r, a0, a1) {
+    const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1);
+    return `M${f(x0)},${f(y0)} A${r},${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}`;
+  }
+  function moonPath(cx, cy, r, p) {
+    // lit region of the moon for phase p (0 new, 0.5 full), northern-hemisphere view
+    p = ((p % 1) + 1) % 1;
+    const rx = Math.abs(Math.cos(2 * Math.PI * p)) * r;
+    const top = `${f(cx)},${f(cy - r)}`, bot = `${f(cx)},${f(cy + r)}`;
+    if (p < 0.5) {
+      const term = p < 0.25 ? 0 : 1;
+      return `M${top} A${r},${r} 0 0 1 ${bot} A${f(rx)},${r} 0 0 ${term} ${top} Z`;
+    }
+    const term = p < 0.75 ? 0 : 1;
+    return `M${top} A${r},${r} 0 0 0 ${bot} A${f(rx)},${r} 0 0 ${term} ${top} Z`;
+  }
+  function moonGlyph(cx, cy, r, p) {
+    return `<circle cx="${f(cx)}" cy="${f(cy)}" r="${r}" fill="#0f1d16" stroke="var(--phos-dim)" stroke-width="1"/>
+            <path d="${moonPath(cx, cy, r, p)}" fill="#ffe7b3" filter="url(#glow)"/>`;
+  }
+
+  const svg = document.getElementById("wheel");
+
+  function yearAnchor() {
+    return viewY === isoWeek(new Date()).y ? new Date() : new Date(viewY, 0, 4);
+  }
+  function render() {
+    const c = period();
+    const mode = state.mode;
+    const t = new Date();
+    let first = c.days[0], last = c.days[c.days.length - 1];
+    let yearText = first.getFullYear() === last.getFullYear() ? String(first.getFullYear()) : `${first.getFullYear()}–${last.getFullYear()}`;
+    if (mode === "year") {
+      // month and lunation titles name what they would open
+      const a = yearAnchor();
+      const mp = monthPeriod(a.getFullYear(), a.getMonth());
+      first = mp.days[0]; last = mp.days[0];
+      const lk = lunOfDay(a) + 953;
+      document.getElementById("lunTitle").dataset.override = "Lunation " + lk;
+      yearText = String(c.y);
+    } else delete document.getElementById("lunTitle").dataset.override;
+    let monthText;
+    if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()) monthText = MONTH_NAMES[first.getMonth()] + " " + first.getFullYear();
+    else if (first.getFullYear() === last.getFullYear()) monthText = `${MONTHS[first.getMonth()]} – ${MONTHS[last.getMonth()]} ${last.getFullYear()}`;
+    else monthText = `${MONTHS[first.getMonth()]} ’${String(first.getFullYear()).slice(2)} – ${MONTHS[last.getMonth()]} ’${String(last.getFullYear()).slice(2)}`;
+    const l0 = lunOfDay(first) + 953, l1 = lunOfDay(last) + 953;
+    const lunText = document.getElementById("lunTitle").dataset.override || (l0 === l1 ? "Lunation " + l0 : `Lunations ${l0}–${l1}`);
+    const roman = y => [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
+      .reduce((acc, [v, sym]) => { while (y >= v) { acc += sym; y -= v; } return acc; }, "");
+    document.getElementById("yearTitle").textContent = yearText.split("–").map(y => roman(Number(y))).join("–");
+    document.getElementById("yearTitle").setAttribute("aria-label", yearText + ", show dial by week for the year");
+    document.getElementById("monthTitle").textContent = monthText;
+    document.getElementById("lunTitle").textContent = lunText;
+    document.getElementById("monthTitle").setAttribute("aria-label", monthText + ", show dial by month");
+    document.getElementById("lunTitle").setAttribute("aria-label", lunText + ", show dial by lunar cycle");
+    const here = isNow();
+    const todayEl = document.getElementById("today");
+    todayEl.textContent = `${DAYS_FULL[t.getDay()]}, ${MONTH_NAMES[t.getMonth()]} ${t.getDate()}, ${t.getFullYear()}`;
+    todayEl.hidden = !here;
+    const nowBtn = document.getElementById("nowBtn");
+    nowBtn.hidden = here;
+    nowBtn.textContent = c.days[0] > t ? "◀ Today" : "Today ▶";
+    document.querySelectorAll(".ttl").forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    const unit = mode === "lunar" ? "lunar cycle" : mode;
+    document.getElementById("prev").setAttribute("aria-label", "Previous " + unit);
+    document.getElementById("next").setAttribute("aria-label", "Next " + unit);
+    renderWheel();
+  }
+
+  function renderWheel() {
+    now = new Date();
+    const c = period();
+    const mode = state.mode, yearView = mode === "year";
+    const todayKey = ymd(now);
+    const firstKey = ymd(c.days[0]), lastKey = ymd(c.days[c.days.length - 1]);
+    const rings = ringsFor(mode, firstKey, lastKey), n = rings.length;
+    // slices: one per day, or one per ISO week in the year view
+    const slices = yearView
+      ? c.weeks.map(w => ({ days: w.days, wk: w.wk }))
+      : c.days.map(d => ({ days: [d] }));
+    const N = slices.length;
+    const r = n <= 6 ? 96 : n <= 9 ? 82 : 70;
+    const rh = r + WB; // inner edge of the habit rings; the inner band sits between r and rh
+    const ringW = (R - rh) / Math.max(n, 1);
+    const span = (360 - GAP) / N;
+
+    // runs of consecutive slices sharing an ISO week (day views) or a month (year view)
+    const segs = [];
+    slices.forEach((sl, j) => {
+      let key, label, wkKey = null;
+      if (yearView) { const th = sl.days[3]; key = th.getFullYear() * 12 + th.getMonth(); label = MONTHS[th.getMonth()]; }
+      else { const w = isoWeek(sl.days[0]); key = w.y * 100 + w.wk; label = String(w.wk); wkKey = weekKeyOf(sl.days[0]); }
+      const last = segs[segs.length - 1];
+      if (last && last.key === key) last.end = j + 1;
+      else segs.push({ key, label, wkKey, start: j, end: j + 1 });
+    });
+
+    let defs = `<defs>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="2.4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="rgba(0,0,0,0.35)"/></pattern>
+      <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.4" height="5" fill="#2c5a43"/></pattern>`;
+    let fills = "", grid = "", hits = "", labels = "", outer = "";
+    const pop = key => lastOn === key ? `<animate attributeName="opacity" from="0" to="1" dur="0.25s"/>` : "";
+
+    rings.forEach(({ h, list }, i) => {
+      const r1 = R - i * ringW, r0 = r1 - ringW;
+      const shown = attrsAt(h, lastKey);
+      const weekly = list === "week";
+      if (yearView) {
+        slices.forEach((sl, j) => {
+          const p = sector(r0 + 1.2, r1 - 1.2, j * span + 0.5, (j + 1) * span - 0.5);
+          const cellPath = sector(r0, r1, j * span, (j + 1) * span);
+          const active = sl.days.filter(d => activeOn(h, ymd(d)));
+          if (!active.length) { fills += `<path d="${p}" fill="url(#hatch)"/>`; return; } // not started / removed
+          const wa = attrsAt(h, ymd(active[active.length - 1]));
+          const wkKey = weekKeyOf(sl.days[3]);
+          if (wa.kind === "quota") {
+            const src = habitById(wa.link);
+            const pool = src ? active.filter(d => activeOn(src, ymd(d))) : [];
+            const cnt = src ? pool.filter(d => isDone(ymd(d), src.id)).length : 0;
+            const goal = Math.max(1, Math.min(wa.target || 7, pool.length || active.length));
+            const frac = Math.min(1, cnt / goal);
+            if (cnt) fills += `<path d="${p}" fill="${esc(wa.color)}" fill-opacity="${(0.25 + 0.75 * frac).toFixed(2)}" filter="url(#glow)"/>`;
+            const tip = `${wa.name || "Untitled habit"}, week ${sl.wk}: ${cnt} of ${goal} days${cnt >= goal ? ", goal met" : ""}`;
+            hits += `<path class="year-cell" d="${cellPath}" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title></path>`;
+          } else {
+            const done = isWeekDone(wkKey, h.id);
+            if (done) fills += `<path d="${p}" fill="${esc(wa.color)}" filter="url(#glow)">${pop(wkKey + "|" + h.id)}</path>`;
+            hits += `<path class="cell-hit week-hit" d="${cellPath}" data-wk="${wkKey}" data-h="${esc(h.id)}" tabindex="0" role="checkbox" aria-checked="${done}" aria-label="${esc(`${wa.name || "Untitled habit"}, week ${sl.wk}`)}"/>`;
+          }
+        });
+      } else if (weekly) {
+        // a weekly check-off in a month or lunation: one cell per week, spanning that week's days in view
+        segs.forEach(sg => {
+          const a0 = sg.start * span, a1 = sg.end * span;
+          const p = sector(r0 + 1.2, r1 - 1.2, a0 + 0.5, a1 - 0.5);
+          const days = slices.slice(sg.start, sg.end).map(sl => sl.days[0]);
+          const active = days.filter(d => activeOn(h, ymd(d)));
+          if (!active.length) { fills += `<path d="${p}" fill="url(#hatch)"/>`; return; }
+          const wa = attrsAt(h, ymd(active[active.length - 1]));
+          const done = isWeekDone(sg.wkKey, h.id);
+          if (done) fills += `<path d="${p}" fill="${esc(wa.color)}" filter="url(#glow)">${pop(sg.wkKey + "|" + h.id)}</path>`;
+          hits += `<path class="cell-hit week-hit" d="${sector(r0, r1, a0, a1)}" data-wk="${sg.wkKey}" data-h="${esc(h.id)}" tabindex="0" role="checkbox" aria-checked="${done}" aria-label="${esc(`${wa.name || "Untitled habit"}, week ${sg.label}`)}"/>`;
+        });
+      } else {
+        slices.forEach((sl, j) => {
+          const d = sl.days[0], key = ymd(d);
+          const p = sector(r0 + 1.2, r1 - 1.2, j * span + 0.5, (j + 1) * span - 0.5);
+          if (!activeOn(h, key)) { fills += `<path d="${p}" fill="url(#hatch)"/>`; return; } // not started / removed
+          const done = isDone(key, h.id);
+          const da = attrsAt(h, key);
+          if (done) fills += `<path d="${p}" fill="${esc(da.color)}" filter="url(#glow)">${pop(key + "|" + h.id)}</path>`;
+          const label = `${da.name || "Untitled habit"}, ${MONTHS[d.getMonth()]} ${d.getDate()}${mode === "lunar" ? ", lunar day " + (j + 1) : ""}`;
+          hits += `<path class="cell-hit" d="${sector(r0, r1, j * span, (j + 1) * span)}" data-k="${key}" data-h="${esc(h.id)}" tabindex="0" role="checkbox" aria-checked="${done}" aria-label="${esc(label)}"/>`;
+        });
+      }
+      const rm = r0 + ringW / 2;
+      const fs = Math.max(11, Math.min(24, ringW * 0.85));
+      defs += `<path id="lp${i}" d="${arc(rm - fs * 0.3, -GAP + 2, -2)}"/>`;
+      labels += `<text class="vt hlabel" data-i="${i}" data-h="${esc(h.id)}" font-size="${fs.toFixed(1)}" fill="${esc(shown.color)}" filter="url(#glow)" pointer-events="none"><textPath href="#lp${i}" startOffset="100%" text-anchor="end">${esc(shown.name || "----")}</textPath></text>`;
+      hits += `<path class="label-hit" d="${sector(r0, r1, -GAP + 1, -0.5)}" data-edit="${esc(h.id)}" tabindex="0" role="button" aria-label="Edit ${weekly ? "weekly " : ""}habit ${esc(shown.name || "untitled")}"/>`;
+    });
+    if (n < MAX_HABITS && isNow()) { // habits can only be added from the current period
+      const ra = r + WB / 2;
+      defs += `<path id="lpadd" d="${arc(ra - 7, -GAP + 2, -3)}"/>`;
+      labels += `<text class="vt" font-size="23" fill="var(--phos-dim)" pointer-events="none"><textPath href="#lpadd" startOffset="100%" text-anchor="end" stroke="var(--phos-dim)" stroke-width="1.2">+</textPath></text>`;
+      hits += `<path class="label-hit" d="${sector(r, rh, -GAP + 1, -0.5)}" data-add="1" tabindex="0" role="button" aria-label="Add a ${yearView ? "weekly " : ""}habit"/>`;
+    }
+    fills = `<g>${fills}</g><rect x="0" y="0" width="720" height="720" fill="url(#scan)" pointer-events="none" opacity="0.6"/>`;
+
+    // grid
+    for (let i = 0; i <= n; i++) grid += `<path class="grid-line" d="${arc(R - i * ringW, 0, 360 - GAP)}"/>`;
+    grid += `<circle class="grid-line" cx="${C}" cy="${C}" r="${r}"/>`;
+    for (let j = 0; j <= N; j++) {
+      const edge = j === 0 || j === N;
+      const [x0, y0] = pt(edge ? r : rh, j * span), [x1, y1] = pt(R, j * span);
+      grid += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="${edge ? "var(--phos-dim)" : "var(--grid-dim)"}" stroke-width="${edge ? 1.6 : 1}"/>`;
+    }
+
+    // inner band: weeks (day views) or months (year view)
+    const rr = r + WB / 2;
+    const tw = isoWeek(now);
+    const curKey = tw.y * 100 + tw.wk;
+    const curYearKey = (() => { const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); const th = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3); return th.getFullYear() * 12 + th.getMonth(); })();
+    segs.forEach((sg, i) => {
+      if (i > 0) {
+        const [x0, y0] = pt(r, sg.start * span), [x1, y1] = pt(R, sg.start * span);
+        outer += `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="var(--phos-dim)" stroke-width="2"/>`;
+      }
+      const cur = sg.key === (yearView ? curYearKey : curKey);
+      const a0 = sg.start * span, a1 = sg.end * span, mid = (a0 + a1) / 2;
+      const flip = mid > 90 && mid < 270;
+      const id = "wk" + i;
+      const small = yearView ? false : sg.end - sg.start === 1;
+      const off = small || yearView ? 5 : 7;
+      defs += `<path id="${id}" d="${flip ? revArc(rr + off, a0 + 0.5, a1 - 0.5) : arc(rr - off, a0 + 0.5, a1 - 0.5)}"/>`;
+      outer += `<text class="vt" font-size="${small ? 15 : yearView ? 16 : 20}" fill="${cur ? "var(--amber)" : "var(--phos)"}" ${cur ? 'filter="url(#glow)"' : ""}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${sg.label}</textPath></text>`;
+    });
+
+    // outer labels + moon phases + today's slice
+    let todaySlice = "";
+    slices.forEach((sl, j) => {
+      const mid = (j + 0.5) * span;
+      const isToday = sl.days.some(d => ymd(d) === todayKey);
+      if (yearView) {
+        const [x, y] = pt(R + 15, mid);
+        outer += `<text class="vt" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="${isToday ? 19 : 15}" fill="${isToday ? "var(--amber)" : "var(--phos)"}" ${isToday ? 'filter="url(#glow)"' : ""}>${sl.wk}</text>`;
+        // the week number opens that week in the month or lunation view
+        hits += `<path class="week-link" d="${sector(R + 3, R + 27, j * span, (j + 1) * span)}" data-w="${j}" tabindex="0" role="button" aria-label="Open week ${sl.wk}"/>`;
+        const qs = sl.days.map(quarterOn).filter(q => q === 0 || q === 0.5);
+        qs.slice(0, 1).forEach(q => {
+          const [mx, my] = pt(R + 36, mid);
+          outer += moonGlyph(mx, my, 7, q === 0 ? 0.02 : q);
+        });
+      } else {
+        const d = sl.days[0];
+        const [x, y] = pt(R + 18, mid);
+        const txt = d.getDate() === 1 ? MONTHS[d.getMonth()] + " 1" : String(d.getDate());
+        outer += `<text class="vt" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="${isToday ? 24 : (d.getDate() === 1 ? 17 : 20)}" fill="${isToday ? "var(--amber)" : "var(--phos)"}" ${isToday ? 'filter="url(#glow)"' : ""}>${txt}</text>`;
+        const q = quarterOn(d);
+        if (q !== undefined) {
+          const [mx, my] = pt(R + 50, mid);
+          outer += moonGlyph(mx, my, 9, q === 0 ? 0.02 : q);
+        }
+      }
+      if (isToday) {
+        todaySlice = `<path d="${sector(rh, R, j * span, (j + 1) * span)}" fill="var(--amber)" fill-opacity="0.14" stroke="var(--amber)" stroke-opacity="0.7" stroke-width="1.5"/>`;
+      }
+    });
+
+    // center: the moon in month/lunation views, the sun and Earth's orbit in the year view
+    const inView = c.days.some(d => ymd(d) === todayKey);
+    const p = inView ? phaseAbs(now.getTime()) : 0.5;
+    let center = "";
+    if (yearView) {
+      const ro = r * 0.58;
+      center += `<circle cx="${C}" cy="${C}" r="${f(ro)}" fill="none" stroke="var(--phos-dim)" stroke-width="1" stroke-dasharray="2 4"/>`;
+      center += `<circle cx="${C}" cy="${C}" r="${f(r * 0.27)}" fill="#ffd27a" filter="url(#glow)"/>`;
+      const tj = slices.findIndex(sl => sl.days.some(d => ymd(d) === todayKey));
+      if (tj >= 0) {
+        const [ex, ey] = pt(ro, (tj + 0.5) * span);
+        center += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(r * 0.06)}" fill="#4de1ff" filter="url(#glow)"/>`;
+      }
+      const sol = nextSolsticeLabel(c.y, tj >= 0 ? now : null);
+      const rt = r * 0.8, fsz = r * 0.17;
+      defs += `<path id="solTop" d="${arc(rt - fsz * 0.3, -80, 80)}"/><path id="solBot" d="${revArc(rt + fsz * 0.3 + fsz * 0.45, 100, 260)}"/>`;
+      center += `<text class="vt" font-size="${f(fsz)}" fill="var(--amber)"><textPath href="#solTop" startOffset="50%" text-anchor="middle">${sol[0]}</textPath></text>
+                 <text class="vt" font-size="${f(fsz)}" fill="var(--phos-dim)"><textPath href="#solBot" startOffset="50%" text-anchor="middle">${sol[1]}</textPath></text>`;
+    } else {
+      center = moonGlyph(C, C, r * 0.62, p);
+      if (inView) {
+        const illum = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
+        center += `<text class="vt" x="${C}" y="${C}" text-anchor="middle" dominant-baseline="central" font-size="${(r * 0.42).toFixed(1)}" fill="var(--amber)" stroke="#0b1410" stroke-width="5" stroke-linejoin="round" paint-order="stroke" pointer-events="none" aria-label="Moon ${illum}% illuminated">${illum}%</text>`;
+      }
+    }
+
+    const ae = document.activeElement;
+    const focused = ae && ae.classList && ae.classList.contains("cell-hit") ? [ae.dataset.k || ae.dataset.wk, ae.dataset.h] : null;
+
+    svg.innerHTML = defs + "</defs>" + todaySlice + fills + `<g>${grid}</g><g>${labels}</g><g>${outer}</g><g>${center}</g><g>${hits}</g>`;
+    lastOn = null;
+    scrollLongLabels();
+
+    if (!booted) { booted = true; svg.classList.add("boot"); }
+    if (focused) {
+      const el = svg.querySelector(`.cell-hit[data-k="${focused[0]}"][data-h="${CSS.escape(focused[1])}"], .cell-hit[data-wk="${focused[0]}"][data-h="${CSS.escape(focused[1])}"]`);
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+  // Solstices (Meeus, ch. 27, mean terms; within about an hour)
+  function solstice(y, june) {
+    const Y = (y - 2000) / 1000;
+    const jde = june
+      ? 2451716.56767 + 365241.62603 * Y + 0.00325 * Y * Y + 0.00888 * Y ** 3 - 0.00030 * Y ** 4
+      : 2451900.05952 + 365242.74049 * Y - 0.06223 * Y * Y - 0.00823 * Y ** 3 + 0.00032 * Y ** 4;
+    return dayStart(jdToMs(jde));
+  }
+  function nextSolsticeLabel(y, today) {
+    const md = d => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+    if (!today) return [`Summer solstice ${md(solstice(y, true))}`, `Winter solstice ${md(solstice(y, false))}`];
+    const t0 = dayStart(today.getTime());
+    const cands = [solstice(t0.getFullYear(), true), solstice(t0.getFullYear(), false), solstice(t0.getFullYear() + 1, true)];
+    const next = cands.find(d => d >= t0);
+    const days = Math.round((next - t0) / 86400000);
+    const name = next.getMonth() === 5 ? "Summer solstice" : "Winter solstice";
+    return [`${name} ${md(next)}`, days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`];
+  }
+  // Names longer than their slice scroll along the arc once: pause, glide to the end, pause, glide back.
+  function scrollLongLabels() {
+    const all = scrollAll;
+    const ids = new Set(scrollIds);
+    scrollAll = false;
+    scrollIds.clear();
+    svg.querySelectorAll("text.hlabel").forEach(t => {
+      const tp = t.querySelector("textPath");
+      const path = svg.querySelector("#lp" + t.dataset.i);
+      if (!tp || !path) return;
+      const avail = path.getTotalLength();
+      const len = t.getComputedTextLength();
+      if (!(len > avail + 1)) return;
+      tp.setAttribute("text-anchor", "start");
+      tp.setAttribute("startOffset", "0");
+      if (!all && !ids.has(t.dataset.h)) return;
+      const over = len - avail + 6;
+      const glide = Math.max(1.5, over / 28); // ~28 user units per second
+      const pause = 1.6;
+      const dur = 2 * glide + 2 * pause;
+      const kt = [0, pause / dur, (pause + glide) / dur, (2 * pause + glide) / dur, 1].map(x => x.toFixed(4)).join(";");
+      const anim = document.createElementNS("http://www.w3.org/2000/svg", "animate");
+      anim.setAttribute("attributeName", "startOffset");
+      anim.setAttribute("values", `0;0;${-over};${-over};0`);
+      anim.setAttribute("keyTimes", kt);
+      anim.setAttribute("dur", dur.toFixed(2) + "s");
+      anim.setAttribute("repeatCount", "1");
+      anim.setAttribute("begin", "indefinite");
+      tp.appendChild(anim);
+      try { anim.beginElement(); } catch (e) {}
+    });
+  }
+  function revArc(r, a0, a1) { // counter-clockwise arc so text on the lower half reads upright
+    const [x0, y0] = pt(r, a1), [x1, y1] = pt(r, a0);
+    return `M${f(x0)},${f(y0)} A${r},${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 0 ${f(x1)},${f(y1)}`;
+  }
+
+  function activate(t) {
+    if (t.classList.contains("week-link")) jumpToWeek(Number(t.dataset.w));
+    else if (t.classList.contains("week-hit")) toggleWeek(t.dataset.wk, t.dataset.h);
+    else if (t.classList.contains("cell-hit")) toggle(t.dataset.k, t.dataset.h);
+    else if (t.dataset.edit) openEditor(t.dataset.edit);
+    else if (t.dataset.add) openEditor(null);
+  }
+  svg.addEventListener("click", e => {
+    const t = e.target.closest(".cell-hit, .label-hit, .week-link");
+    if (t) activate(t);
+  });
+  svg.addEventListener("keydown", e => {
+    const t = e.target.closest(".cell-hit, .label-hit, .week-link");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); activate(t); }
+  });
+
+  // ---------- habit editor dialog ----------
+  const dlg = document.getElementById("habitDialog");
+  const dName = document.getElementById("dlgName");
+  const dSw = document.getElementById("dlgSwatches");
+  const dPos = document.getElementById("dlgPos");
+  const dOut = document.getElementById("dlgOut"), dIn = document.getElementById("dlgIn");
+  const dDel = document.getElementById("dlgDelete"), dCancel = document.getElementById("dlgCancel"), dDone = document.getElementById("dlgDone");
+  let editing = null; // { id, list, from, first, last } for an existing habit, { draft, list } for a new one
+  let confirmDelete = false;
+
+  // what the editor shows: the habit as it appears in the range being viewed
+  function shownAttrs() {
+    if (!editing) return null;
+    if (editing.draft) return editing.draft;
+    const h = habitById(editing.id);
+    return h ? attrsAt(h, editing.last) : null;
+  }
+  const typeOf = a => a.type || (editing.list === "day" ? "day" : (a.kind || "check"));
+  function dayOptions() {
+    const c = period();
+    const first = ymd(c.days[0]), last = ymd(c.days[c.days.length - 1]);
+    return visibleIn("day", first, last).map(h => ({ id: h.id, name: attrsAt(h, last).name || "Untitled habit" }));
+  }
+
+  function renderEditor() {
+    const a = shownAttrs();
+    if (!a) return;
+    const isNew = !!editing.draft;
+    const type = typeOf(a);
+    document.getElementById("dlgTitle").textContent = isNew ? "New habit" : (editing.list === "week" ? "Edit weekly habit" : "Edit habit");
+    const col = a.color.toLowerCase();
+    const custom = !PALETTE.includes(col);
+    dSw.innerHTML = PALETTE.map(c => `<button type="button" class="sw" role="radio" style="background:${c};color:${c}" data-c="${c}" aria-label="Color ${c}" aria-checked="${c === col}"></button>`).join("") +
+      `<label class="sw-custom" data-on="${custom}" title="Custom color" ${custom ? `style="background:${esc(col)}"` : ""}>${custom ? "" : "+"}<input type="color" value="${esc(col)}" aria-label="Custom color"></label>`;
+
+    // type: new habits pick any; weekly habits switch between a check-off and a goal counted from a daily habit
+    document.getElementById("typeRow").hidden = !isNew && editing.list === "day";
+    document.querySelectorAll("#typeRow [data-type]").forEach(b => {
+      b.hidden = !isNew && b.dataset.type === "day";
+      b.setAttribute("aria-checked", String(b.dataset.type === type));
+    });
+    const quota = type === "quota";
+    document.getElementById("linkRow").hidden = !quota;
+    document.getElementById("goalRow").hidden = !quota;
+    if (quota) {
+      const opts = dayOptions();
+      const link = a.link || (opts[0] && opts[0].id) || "";
+      const sel = document.getElementById("dlgLink");
+      const missing = link && !opts.some(o => o.id === link) && habitById(link) ? [{ id: link, name: attrsAt(habitById(link), editing.last || ymd(new Date())).name }] : [];
+      sel.innerHTML = opts.concat(missing).map(o => `<option value="${esc(o.id)}" ${o.id === link ? "selected" : ""}>${esc(o.name)}</option>`).join("") || `<option value="">No daily habits</option>`;
+      const tg = a.target || 7;
+      document.getElementById("dlgGoal").textContent = tg >= 7 ? "Every day" : `${tg}× a week`;
+      document.getElementById("dlgLess").disabled = tg <= 1;
+      document.getElementById("dlgMore").disabled = tg >= 7;
+    }
+
+    document.getElementById("posRow").hidden = isNew;
+    if (!isNew) {
+      const vis = visibleIn(editing.list, editing.first, editing.last);
+      const i = vis.findIndex(h => h.id === editing.id), n = vis.length;
+      dPos.textContent = `${i + 1} of ${n}`;
+      dOut.disabled = i <= 0;
+      dIn.disabled = i === n - 1;
+    }
+    dDel.hidden = isNew;
+    dDel.textContent = "Delete";
+    dCancel.hidden = !isNew;
+    dDone.textContent = isNew ? "Add" : "Done";
+    const sd = new Date();
+    document.getElementById("dlgScope").textContent = isNew
+      ? `Starts with ${MONTH_NAMES[sd.getMonth()]} and the current lunation.`
+      : "Name, color and ring order apply to every period. Goal changes and deleting take effect from the current month and lunation.";
+  }
+
+  function openEditor(id) {
+    if (!id && !isNow()) return;
+    confirmDelete = false;
+    if (id) {
+      const c = period();
+      editing = { id, list: kindOf(id), from: ymd(c.days[0]), first: ymd(c.days[0]), last: ymd(c.days[c.days.length - 1]) };
+    } else {
+      const tk = ymd(new Date());
+      const used = new Set(state.habits.concat(state.yearHabits || []).map(h => (attrsAt(h, tk).color || "").toLowerCase()));
+      const type = state.mode === "year" ? "check" : "day";
+      editing = { draft: { name: "", color: PALETTE.find(c => !used.has(c)) || PALETTE[0], type, link: "", target: 3 }, list: type === "day" ? "day" : "week" };
+    }
+    dName.value = shownAttrs().name;
+    renderEditor();
+    dlg.showModal();
+    dName.focus();
+    if (id) dName.select();
+  }
+  function commit() {
+    if (editing && editing.draft) {
+      const d = editing.draft;
+      const start = ymd(new Date());
+      let name = dName.value.trim();
+      if (d.type === "day") {
+        const nh = { id: uid(), name: name || "New habit", color: d.color, start };
+        state.habits.push(nh);
+        scrollIds.add(nh.id);
+      } else {
+        const link = d.type === "quota" ? (d.link || document.getElementById("dlgLink").value || "") : "";
+        if (!name && link && habitById(link)) name = attrsAt(habitById(link), ymd(new Date())).name;
+        const nh = { id: "y" + uid().slice(1), name: name || "New habit", color: d.color, kind: d.type, link, target: d.target || 3, start };
+        (state.yearHabits = state.yearHabits || []).push(nh);
+        scrollIds.add(nh.id);
+      }
+      save();
+      render();
+    }
+    dlg.close();
+  }
+  let editedDirty = false;
+  function changed() { if (editing && editing.id) { editedDirty = true; save(); renderWheel(); } }
+  function edit(field, value) {
+    if (editing.draft) { editing.draft[field] = value; return; }
+    const h = habitById(editing.id);
+    if (h) setAttr(h, field, value);
+  }
+
+  dName.addEventListener("input", () => { edit("name", dName.value); changed(); });
+  dName.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commit(); } });
+  dSw.addEventListener("click", e => {
+    const b = e.target.closest(".sw");
+    if (!b) return;
+    edit("color", b.dataset.c); renderEditor(); changed();
+    const again = dSw.querySelector(`.sw[data-c="${b.dataset.c}"]`); if (again) again.focus();
+  });
+  dSw.addEventListener("change", e => {
+    if (e.target.type !== "color") return;
+    edit("color", e.target.value.toLowerCase()); renderEditor(); changed();
+  });
+  document.getElementById("typeRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-type]");
+    if (!b || b.hidden) return;
+    const t = b.dataset.type;
+    if (editing.draft) {
+      editing.draft.type = t;
+      editing.list = t === "day" ? "day" : "week";
+      if (t === "quota" && !editing.draft.link) { const o = dayOptions()[0]; if (o) editing.draft.link = o.id; }
+    } else {
+      edit("kind", t);
+      if (t === "quota" && !shownAttrs().link) { const o = dayOptions()[0]; if (o) edit("link", o.id); }
+      changed();
+    }
+    renderEditor();
+    const again = document.querySelector(`#typeRow [data-type="${t}"]`); if (again) again.focus();
+  });
+  document.getElementById("dlgLink").addEventListener("change", e => { edit("link", e.target.value); changed(); });
+  function goal(delta) {
+    const t = Math.min(7, Math.max(1, (shownAttrs().target || 7) + delta));
+    edit("target", t); renderEditor(); changed();
+  }
+  document.getElementById("dlgLess").addEventListener("click", () => goal(-1));
+  document.getElementById("dlgMore").addEventListener("click", () => goal(1));
+  function move(delta) {
+    // ring order is the same in every period: swap with the neighbouring ring shown here
+    const list = listOf(editing.list);
+    const vis = visibleIn(editing.list, editing.first, editing.last);
+    const i = vis.findIndex(h => h.id === editing.id), j = i + delta;
+    if (i < 0 || j < 0 || j >= vis.length) return;
+    const a = list.indexOf(vis[i]), b = list.indexOf(vis[j]);
+    [list[a], list[b]] = [list[b], list[a]];
+    renderEditor(); changed();
+  }
+  dOut.addEventListener("click", () => move(-1));
+  dIn.addEventListener("click", () => move(1));
+  dDel.addEventListener("click", () => {
+    const h = habitById(editing.id);
+    if (!h) return;
+    const list = editing.list;
+    if (startedThisPeriod(h)) {
+      // added this period: drop it and its logs entirely
+      const id = h.id;
+      if (list === "week") state.yearHabits = state.yearHabits.filter(x => x.id !== id);
+      else state.habits = state.habits.filter(x => x.id !== id);
+      const log = list === "week" ? (state.weekDone || {}) : state.done;
+      for (const k of Object.keys(log)) {
+        log[k] = log[k].filter(x => x !== id);
+        if (!log[k].length) delete log[k];
+      }
+    } else {
+      h.end = ymd(new Date()); // gone from the current month and lunation onward; earlier periods keep it
+    }
+    save(); render();
+    dlg.close();
+  });
+  dCancel.addEventListener("click", () => dlg.close());
+  dDone.addEventListener("click", commit);
+  dlg.addEventListener("close", () => {
+    if (dlg.open) return; // already reopened for another habit
+    const h = editing && editing.id && habitById(editing.id);
+    if (h && !attrsAt(h, editing.last).name.trim()) { setAttr(h, "name", "Habit"); save(); }
+    if (h && editedDirty) scrollIds.add(h.id);
+    editedDirty = false;
+    editing = null; confirmDelete = false;
+    renderWheel();
+  });
+  dlg.addEventListener("click", e => {
+    if (e.target !== dlg) return;
+    const r = dlg.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) dlg.close();
+  });
+
+  function step(delta) {
+    if (state.mode === "month") { const d = new Date(viewM.y, viewM.m + delta, 1); viewM = { y: d.getFullYear(), m: d.getMonth() }; }
+    else if (state.mode === "year") viewY += delta;
+    else viewK += delta;
+    scrollAll = true;
+    render();
+  }
+  document.getElementById("prev").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  document.getElementById("nowBtn").addEventListener("click", () => {
+    now = new Date();
+    viewK = lunOfDay(now);
+    viewM = { y: now.getFullYear(), m: now.getMonth() };
+    viewY = isoWeek(now).y;
+    scrollAll = true;
+    render();
+  });
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    if (state.mode !== "year") state.lastDayMode = state.mode;
+    // open the other view on the period that contains the middle of the one being viewed
+    let mid;
+    if (state.mode === "year") mid = yearAnchor();
+    else { const days = period().days; mid = days[Math.floor(days.length / 2)]; }
+    if (mode === "month") viewM = { y: mid.getFullYear(), m: mid.getMonth() };
+    else if (mode === "year") viewY = isoWeek(mid).y;
+    else viewK = lunOfDay(mid);
+    state.mode = mode;
+    save();
+    scrollAll = true;
+    render();
+  }
+  // year view: tapping a week opens the month or lunation (whichever was used last) that contains it
+  function jumpToWeek(j) {
+    const wk = yearPeriod(viewY).weeks[j];
+    if (!wk) return;
+    const tk = ymd(new Date());
+    const anchor = wk.days.find(d => ymd(d) === tk) || wk.days[3];
+    const mode = state.lastDayMode === "lunar" ? "lunar" : "month";
+    if (mode === "month") viewM = { y: anchor.getFullYear(), m: anchor.getMonth() };
+    else viewK = lunOfDay(anchor);
+    state.mode = mode;
+    save();
+    scrollAll = true;
+    render();
+  }
+  document.querySelector(".titles").addEventListener("click", e => {
+    const b = e.target.closest("button[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
+  document.querySelector(".titles").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const order = ["month", "lunar", "year"];
+    const step1 = (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 1;
+    const next = order[(order.indexOf(state.mode) + step1 + order.length) % order.length];
+    setMode(next);
+    document.querySelector(`.ttl[data-mode="${next}"]`).focus();
+  });
+
+  // ---------- backup: JSON export / import ----------
+  const dataDlg = document.getElementById("dataDialog");
+  const dataMsg = document.getElementById("dataMsg");
+  const LAST_EXPORT_KEY = "habit-wheel-last-export";
+  let pendingImport = null;
+  let downloadsApi; // undefined: not looked up yet; null: not available here
+  async function getDownloads() {
+    if (downloadsApi !== undefined) return downloadsApi;
+    try { downloadsApi = (window.claude && window.claude.use) ? await window.claude.use("downloads") : null; }
+    catch (e) { downloadsApi = null; }
+    return downloadsApi;
+  }
+  function fmtDate(d) { return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+  function showDataMain() {
+    let last = null;
+    try { last = localStorage.getItem(LAST_EXPORT_KEY); } catch (e) {}
+    document.getElementById("dataLast").textContent = last ? `Last export: ${fmtDate(new Date(last))}.` : "No backup exported from this device yet.";
+    document.getElementById("dataMain").hidden = false;
+    document.getElementById("dataConfirm").hidden = true;
+  }
+  function summarize(st) {
+    const days = Object.keys(st.done || {}).length;
+    const weeks = Object.keys(st.weekDone || {}).length;
+    const nd = st.habits.filter(h => !h.end).length, nw = (st.yearHabits || []).filter(h => !h.end).length;
+    return `${nd} daily ${nd === 1 ? "habit" : "habits"}, ${nw} weekly, ${days} ${days === 1 ? "day" : "days"} and ${weeks} ${weeks === 1 ? "week" : "weeks"} logged`;
+  }
+  document.getElementById("dataBtn").addEventListener("click", () => {
+    dataMsg.textContent = ""; pendingImport = null;
+    showDataMain();
+    dataDlg.showModal();
+  });
+  document.getElementById("dataClose").addEventListener("click", () => dataDlg.close());
+  dataDlg.addEventListener("click", e => {
+    if (e.target !== dataDlg) return;
+    const r = dataDlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dataDlg.close();
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", async () => {
+    const now = new Date();
+    const filename = `habit-wheel-${ymd(now)}.json`;
+    const text = JSON.stringify({ app: "habit-wheel", format: 1, exportedAt: now.toISOString(), data: state }, null, 2);
+    dataMsg.textContent = "";
+    let ok = false;
+    try {
+      const dl = await getDownloads();
+      if (dl) {
+        await dl.save({ filename, data: text });
+        ok = true;
+      } else {
+        const file = new File([text], filename, { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename }); // iPhone: Save to Files, iCloud, AirDrop…
+        } else {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement("a");
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+        ok = true;
+      }
+    } catch (e) {
+      const code = e && (e.code || e.name);
+      if (code === "declined" || code === "AbortError") dataMsg.textContent = "Export cancelled.";
+      else dataMsg.textContent = "Couldn’t export here. Try again, or open the tracker in your browser.";
+    }
+    if (ok) {
+      try { localStorage.setItem(LAST_EXPORT_KEY, now.toISOString()); } catch (e) {}
+      showDataMain();
+      dataMsg.textContent = `Exported ${filename}.`;
+    }
+  });
+
+  const importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", () => { importFile.value = ""; importFile.click(); });
+  importFile.addEventListener("change", async () => {
+    const f = importFile.files && importFile.files[0];
+    if (!f) return;
+    dataMsg.textContent = "";
+    let parsed = null, when = null;
+    try {
+      const raw = JSON.parse(await f.text());
+      const body = raw && raw.app === "habit-wheel" && raw.data ? raw.data : raw;
+      parsed = normalize(body);
+      if (raw && raw.exportedAt) when = new Date(raw.exportedAt);
+    } catch (e) { parsed = null; }
+    if (!parsed) { dataMsg.textContent = "That file isn’t a Habit Wheel backup."; return; }
+    pendingImport = parsed;
+    document.getElementById("importSummary").textContent =
+      `${when && !isNaN(when) ? `Backup from ${fmtDate(when)}` : "Backup"}: ${summarize(parsed)}.`;
+    document.getElementById("dataMain").hidden = true;
+    document.getElementById("dataConfirm").hidden = false;
+    document.getElementById("importCancel").focus();
+  });
+  document.getElementById("importCancel").addEventListener("click", () => { pendingImport = null; showDataMain(); });
+  document.getElementById("importReplace").addEventListener("click", () => {
+    if (!pendingImport) return;
+    state = pendingImport;
+    pendingImport = null;
+    save();
+    now = new Date();
+    viewK = lunOfDay(now);
+    viewM = { y: now.getFullYear(), m: now.getMonth() };
+    viewY = isoWeek(now).y;
+    scrollAll = true;
+    render();
+    showDataMain();
+    dataMsg.textContent = "Backup restored.";
+  });
+
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { scrollAll = true; renderWheel(); });
+})();
+</script>
+</body>
+</html>
