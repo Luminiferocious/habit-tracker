@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1410">
+<meta name="app-version" content="1.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Habit Wheel · Lunar</title>
@@ -214,6 +215,7 @@
   .dlg-sub { margin: 0 0 0.3rem; font-size: 1.15rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--phos-dim); }
   .data-msg { min-height: 1.2em; color: var(--amber); }
   .data-msg:empty { display: none; }
+  .app-version { margin: 1rem 0 0; padding-top: 0.6rem; border-top: 1px dashed var(--grid-dim); font-size: 1.05rem; color: var(--phos-dim); text-align: right; }
   .now-btn[hidden], .sub[hidden] { display: none; }
   .screen .status {
     position: relative; z-index: 1; margin: 0 1.1rem; min-height: 0;
@@ -474,6 +476,7 @@
   </div>
   <p class="dlg-note data-msg" id="dataMsg" aria-live="polite"></p>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="app-version" id="appVersion"></p>
 </dialog>
 
 <script>
@@ -1363,6 +1366,11 @@
     document.querySelector(`.ttl[data-mode="${next}"]`).focus();
   });
 
+  // ---------- app version (bump with every release) ----------
+  const APP_VERSION = "1.1";
+  const APP_RELEASED = "Dec 23, 2026";
+  document.getElementById("appVersion").textContent = `Version ${APP_VERSION} · ${APP_RELEASED}`;
+
   // ---------- backup: JSON export / import ----------
   const dataDlg = document.getElementById("dataDialog");
   const dataMsg = document.getElementById("dataMsg");
@@ -1404,7 +1412,7 @@
   document.getElementById("exportBtn").addEventListener("click", async () => {
     const now = new Date();
     const filename = `habit-wheel-${ymd(now)}.json`;
-    const text = JSON.stringify({ app: "habit-wheel", format: 1, exportedAt: now.toISOString(), data: state }, null, 2);
+    const text = JSON.stringify({ app: "habit-wheel", format: 1, appVersion: APP_VERSION, exportedAt: now.toISOString(), data: state }, null, 2);
     dataMsg.textContent = "";
     let ok = false;
     try {
